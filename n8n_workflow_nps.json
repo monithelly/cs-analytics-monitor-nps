@@ -1,0 +1,145 @@
+{
+  "name": "CS Analytics — Monitor NPS & Alertas Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] }
+      },
+      "id": "node-schedule",
+      "name": "⏰ Agendamento (1h)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [100, 300],
+      "typeVersion": 1.1,
+      "notes": "Dispara o workflow automaticamente a cada 1 hora"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": { "__rl": true, "value": "SEU_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Respostas NPS", "mode": "name" },
+        "options": { "headerRow": 1 }
+      },
+      "id": "node-sheets-read",
+      "name": "📊 Ler Respostas NPS",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [320, 300],
+      "typeVersion": 4.2,
+      "notes": "Lê todas as respostas da planilha cs_nps_monitoring"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": { "__rl": true, "value": "SEU_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Config Alertas n8n", "mode": "name" },
+        "options": { "headerRow": 1 }
+      },
+      "id": "node-sheets-config",
+      "name": "⚙️ Ler Config Alertas",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [320, 460],
+      "typeVersion": 4.2,
+      "notes": "Lê os thresholds e parâmetros configuráveis"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega todas as respostas das últimas 24h\nconst respostas = $('📊 Ler Respostas NPS').all().map(i => i.json);\nconst hoje = new Date();\nconst ontemMs = hoje.getTime() - (24 * 60 * 60 * 1000);\n\nconst recentes = respostas.filter(r => {\n  const dataResp = new Date(r['Data']);\n  return dataResp.getTime() >= ontemMs;\n});\n\nif (recentes.length === 0) {\n  return [{ json: { semDados: true } }];\n}\n\n// Calcula NPS\nconst total = recentes.length;\nconst promotores = recentes.filter(r => parseInt(r['Nota NPS']) >= 9).length;\nconst detratores = recentes.filter(r => parseInt(r['Nota NPS']) <= 6).length;\nconst nps = Math.round(((promotores - detratores) / total) * 100);\n\n// Identifica detratores Enterprise (prioridade alta)\nconst detratoresEnterprise = recentes.filter(r => \n  parseInt(r['Nota NPS']) <= 6 && r['Segmento'] === 'Enterprise'\n);\n\n// Identifica tempo de resolução crítico\nconst temposCriticos = recentes.filter(r => \n  parseFloat(r['Tempo Resolução (h)']) > 8\n);\n\n// Média de tempo\nconst mediasTempo = recentes.reduce((acc, r) => acc + parseFloat(r['Tempo Resolução (h)']), 0) / total;\n\nreturn [{\n  json: {\n    periodo: '24h',\n    total_respostas: total,\n    nps_score: nps,\n    promotores,\n    detratores,\n    media_tempo_horas: Math.round(mediasTempo * 10) / 10,\n    detratores_enterprise: detratoresEnterprise,\n    tempos_criticos: temposCriticos,\n    alerta_nps: nps < 50,\n    alerta_enterprise: detratoresEnterprise.length > 0,\n    alerta_tempo: temposCriticos.length > 0\n  }\n}];\n"
+      },
+      "id": "node-calcular",
+      "name": "🧮 Calcular Métricas",
+      "type": "n8n-nodes-base.code",
+      "position": [560, 300],
+      "typeVersion": 2,
+      "notes": "Calcula NPS, identifica detratores e tempos críticos das últimas 24h"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.alerta_nps || $json.alerta_enterprise || $json.alerta_tempo }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "or"
+        }
+      },
+      "id": "node-if-alerta",
+      "name": "🔍 Há Alertas?",
+      "type": "n8n-nodes-base.if",
+      "position": [780, 300],
+      "typeVersion": 2,
+      "notes": "Verifica se alguma condição de alerta foi atingida"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $json;\nconst linhas = [];\n\n// Cabeçalho\nlinhas.push('🚨 *Alerta CS Analytics — NPS*');\nlinhas.push(`📅 ${new Date().toLocaleDateString('pt-BR')} • ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`);\nlinhas.push('');\n\n// Score atual\nconst emoji_nps = d.nps_score >= 50 ? '🟢' : d.nps_score >= 30 ? '🟡' : '🔴';\nlinhas.push(`${emoji_nps} *NPS Score:* ${d.nps_score} _(meta: ≥ 50)_`);\nlinhas.push(`👥 *Respostas (24h):* ${d.total_respostas}`);\nlinhas.push(`😊 Promotores: ${d.promotores}  |  😐 Neutros: ${d.total_respostas - d.promotores - d.detratores}  |  😡 Detratores: ${d.detratores}`);\nlinhas.push('');\n\n// Alerta NPS baixo\nif (d.alerta_nps) {\n  linhas.push('⚠️ *NPS abaixo da meta!*');\n  linhas.push('');\n}\n\n// Detratores Enterprise\nif (d.alerta_enterprise && d.detratores_enterprise.length > 0) {\n  linhas.push('🏢 *Detratores Enterprise (ação imediata):*');\n  d.detratores_enterprise.forEach(c => {\n    linhas.push(`  • ${c['Cliente']} — nota *${c['Nota NPS']}* — _\"${c['Comentário'].substring(0,60)}...\"_`);\n  });\n  linhas.push('');\n}\n\n// Tempos críticos\nif (d.alerta_tempo && d.tempos_criticos.length > 0) {\n  linhas.push('⏱ *Tempo de resolução crítico (> 8h):*');\n  d.tempos_criticos.forEach(c => {\n    linhas.push(`  • ${c['Cliente']} — ${c['Tempo Resolução (h)']}h — Atendente: ${c['Atendente']}`);\n  });\n  linhas.push('');\n}\n\n// Rodapé\nlinhas.push('─────────────────────');\nlinhas.push('📊 _Monitorado automaticamente via n8n_');\nlinhas.push('[Ver planilha completa](https://docs.google.com/spreadsheets)');\n\nreturn [{ json: { mensagem: linhas.join('\\n') } }];\n"
+      },
+      "id": "node-formatar",
+      "name": "✍️ Formatar Mensagem",
+      "type": "n8n-nodes-base.code",
+      "position": [1000, 200],
+      "typeVersion": 2,
+      "notes": "Monta a mensagem formatada em Markdown para o Telegram"
+    },
+    {
+      "parameters": {
+        "chatId": "SEU_CHAT_ID_TELEGRAM",
+        "text": "={{ $json.mensagem }}",
+        "additionalFields": { "parse_mode": "Markdown" }
+      },
+      "id": "node-telegram",
+      "name": "📱 Enviar Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "position": [1220, 200],
+      "typeVersion": 1.1,
+      "credentials": { "telegramApi": { "id": "telegram-cred", "name": "Telegram Bot NPS" } },
+      "notes": "Envia alerta para o canal/grupo de CS via bot"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sem alertas — registra log para auditoria\nconst d = $json;\nreturn [{\n  json: {\n    status: 'OK — Sem alertas',\n    nps_score: d.nps_score,\n    timestamp: new Date().toISOString(),\n    mensagem: `✅ Verificação concluída. NPS: ${d.nps_score}. Nenhum alerta acionado.`\n  }\n}];\n"
+      },
+      "id": "node-ok",
+      "name": "✅ Log — Sem Alertas",
+      "type": "n8n-nodes-base.code",
+      "position": [1000, 420],
+      "typeVersion": 2,
+      "notes": "Registra que a verificação ocorreu sem problemas"
+    }
+  ],
+  "connections": {
+    "⏰ Agendamento (1h)": {
+      "main": [[
+        { "node": "📊 Ler Respostas NPS", "type": "main", "index": 0 },
+        { "node": "⚙️ Ler Config Alertas", "type": "main", "index": 0 }
+      ]]
+    },
+    "📊 Ler Respostas NPS": {
+      "main": [[{ "node": "🧮 Calcular Métricas", "type": "main", "index": 0 }]]
+    },
+    "🧮 Calcular Métricas": {
+      "main": [[{ "node": "🔍 Há Alertas?", "type": "main", "index": 0 }]]
+    },
+    "🔍 Há Alertas?": {
+      "main": [
+        [{ "node": "✍️ Formatar Mensagem", "type": "main", "index": 0 }],
+        [{ "node": "✅ Log — Sem Alertas", "type": "main", "index": 0 }]
+      ]
+    },
+    "✍️ Formatar Mensagem": {
+      "main": [[{ "node": "📱 Enviar Telegram", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "executionTimeout": 300
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "portfolio-project"
+  }
+}

@@ -1,0 +1,31 @@
+data,cliente_id,cliente_nome,segmento,nota_nps,comentario,canal_atendimento,tempo_resolucao_horas,atendente
+2024-11-01,C001,Natura Cosméticos,Enterprise,9,"Atendimento rápido e eficiente, resolveram meu problema em menos de 1 hora.",Chat,0.8,Ana Lima
+2024-11-01,C002,Padaria Central,SMB,7,"Demorou um pouco mas resolveram.",Telefone,3.2,Carlos Souza
+2024-11-02,C003,TechStart Ltda,Mid-Market,10,"Melhor suporte que já tive, equipe muito competente!",Chat,0.4,Ana Lima
+2024-11-02,C004,Farmácia Saúde,SMB,4,"Fui transferido 3 vezes e o problema não foi resolvido completamente.",Telefone,6.5,Pedro Rocha
+2024-11-03,C005,Grupo Alvorada,Enterprise,8,"Bom atendimento, apenas aguardei um pouco na fila.",Email,2.1,Juliana Costa
+2024-11-03,C006,Mercado Bom Preço,SMB,2,"Péssima experiência. Ninguém sabia resolver, tive que ligar 4 vezes.",Telefone,12.0,Pedro Rocha
+2024-11-04,C007,Clínica Vida,Mid-Market,9,"Atendimento excelente, muito profissional.",Chat,1.0,Ana Lima
+2024-11-04,C008,Auto Peças Silva,SMB,6,"Razoável, esperava mais agilidade.",Email,4.8,Carlos Souza
+2024-11-05,C009,Construtora Arco,Enterprise,10,"Suporte impecável, resolveram tudo de primeira!",Chat,0.5,Juliana Costa
+2024-11-05,C010,Loja do Café,SMB,3,"Produto chegou errado e o suporte não ajudou direito.",Telefone,9.2,Pedro Rocha
+2024-11-06,C011,Agência Pixels,Mid-Market,8,"Atendimento bom, equipe prestativa.",Email,2.5,Ana Lima
+2024-11-06,C012,Distribuidora Norte,SMB,5,"Mediano. Resolveu mas com muito custo.",Telefone,7.1,Carlos Souza
+2024-11-07,C013,Hospital Santa Cruz,Enterprise,10,"Excelente! Equipe técnica muito preparada.",Chat,0.6,Juliana Costa
+2024-11-07,C014,Pet Shop Amigo,SMB,1,"Horrível. Problema aberto há 5 dias sem solução.",Email,48.0,Pedro Rocha
+2024-11-08,C015,Escola Futuro,Mid-Market,9,"Muito satisfeita com o atendimento.",Chat,1.2,Ana Lima
+2024-11-08,C016,Sorveteria Gelato,SMB,7,"Ok, resolveu o necessário.",Telefone,3.8,Carlos Souza
+2024-11-09,C017,Imobiliária Prime,Mid-Market,10,"Nota 10 mesmo! Atendimento humanizado e eficaz.",Chat,0.9,Juliana Costa
+2024-11-09,C018,Gráfica Express,SMB,2,"Demora absurda, falta de comunicação total.",Email,15.3,Pedro Rocha
+2024-11-10,C019,Banco Crédito Fácil,Enterprise,8,"Bom suporte no geral.",Chat,1.7,Ana Lima
+2024-11-10,C020,Salão Beleza Pura,SMB,6,"Atendimento regular, poderia ser melhor.",Telefone,5.5,Carlos Souza
+2024-11-11,C021,LogFlex Transportes,Mid-Market,9,"Atendimento ágil e resolutivo.",Chat,0.7,Juliana Costa
+2024-11-11,C022,Ótica Visão Clara,SMB,3,"Não resolveram na primeira vez, tive que contatar novamente.",Email,11.4,Pedro Rocha
+2024-11-12,C023,StartupX,Mid-Market,10,"Incrível! Suporte proativo.",Chat,0.3,Ana Lima
+2024-11-12,C024,Açougue do João,SMB,4,"Prometeram me ligar de volta e não ligaram.",Telefone,8.9,Carlos Souza
+2024-11-13,C025,Editora Saber,Mid-Market,8,"Atendimento satisfatório.",Email,2.9,Juliana Costa
+2024-11-13,C026,Borracharia Veloz,SMB,1,"Pior atendimento da minha vida.",Telefone,24.0,Pedro Rocha
+2024-11-14,C027,Clínica Dental,Mid-Market,9,"Ótimo atendimento, equipe simpática.",Chat,1.1,Ana Lima
+2024-11-14,C028,Mini Mercado Star,SMB,5,"Normal, nada especial.",Email,6.2,Carlos Souza
+2024-11-15,C029,Escola de Idiomas,Mid-Market,10,"Super recomendo! Resolveram tudo rapidinho.",Chat,0.5,Juliana Costa
+2024-11-15,C030,Lanchonete Rápida,SMB,2,"Fui ignorado por horas.",Telefone,18.7,Pedro Rocha
