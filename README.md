@@ -14,8 +14,8 @@ O fluxo costuma ser assim:
 
 - Cliente responde pesquisa NPS com nota baixa
 - Dado fica parado na planilha até alguém analisar
-- Análise acontece semanal ou mensalmente
-- Ação corretiva chega dias depois — cliente já frustrado
+- Alguém do time olha esses dados depois, normalmente uma vez por semana ou até menos
+- A ação só acontece dias depois, quando o cliente já está frustrado
 
 **Com este pipeline, o ciclo vira:**
 
