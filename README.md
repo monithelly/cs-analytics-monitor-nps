@@ -1,14 +1,16 @@
 # 📊 CS Analytics — Monitor NPS
 
-Pipeline de monitoramento automático de NPS com alertas em tempo real via Slack, construído com n8n e Google Sheets.
+Pipeline para monitoramento automático de NPS com alertas em tempo real via Slack, usando n8n e Google Sheets.
 
-> Projeto desenvolvido como parte do [portfólio de dados](https://monithelly.github.io) com foco em automação aplicada à rotina de Customer Success.
+> Projeto desenvolvido como parte do [meu portfólio de dados](https://monithelly.github.io) com foco em automação aplicada à rotina de Customer Success.
 
 ---
 
 ## 💡 Problema resolvido
 
-Times de CS geralmente ficam sabendo de clientes insatisfeitos tarde demais — quando o cliente já cancelou ou escalou a reclamação. O ciclo tradicional é lento:
+Em muitos times de CS, os sinais de insatisfação chegam tarde demais. Às vezes o cliente já cancelou ou já escalou o problema quando alguém percebe. 
+
+O fluxo costuma ser assim:
 
 - Cliente responde pesquisa NPS com nota baixa
 - Dado fica parado na planilha até alguém analisar
@@ -17,7 +19,7 @@ Times de CS geralmente ficam sabendo de clientes insatisfeitos tarde demais — 
 
 **Com este pipeline, o ciclo vira:**
 
-Cliente responde → dado entra na planilha → n8n detecta em até 1h → alerta com contexto chega no Slack → ação imediata.
+Cliente responde → dado entra na planilha → n8n identifica em até uma hora → alerta chega no Slack com contexto → o time consegue agir na hora
 
 ---
 
@@ -49,10 +51,10 @@ Slack — envia mensagem no canal #cs-alertas
 
 ## 🛠 Tecnologias
 
-- **n8n** — orquestração do workflow
-- **Google Sheets** — fonte de dados das respostas NPS
-- **Slack** — canal de alertas (`#cs-alertas`)
-- **JavaScript** — lógica de cálculo de NPS e filtragem
+- **n8n** para orquestrar o workflow
+- **Google Sheets** como fonte dos dados de NPS
+- **Slack** como canal de alertas (`#cs-alertas`)
+- **JavaScript** para calcular NPS e aplicar as regras
 
 ---
 
